@@ -1,6 +1,7 @@
 """资源争用锁。"""
 from __future__ import annotations
 
+import sqlite3
 import time
 from typing import Annotated
 
@@ -11,6 +12,9 @@ from auth import current_user
 from db import audit, connect, row_to_dict, rows_to_list
 
 router = APIRouter(prefix="/api/locks", tags=["locks"])
+
+# voteseal-01 快照挂票冻结案：挂票写口占位键（议决甲槽，甲路径）
+SNAPSHOT_PUBLISH_LOCK = "快照挂票互斥"
 
 
 class LockBody(BaseModel):
@@ -26,10 +30,16 @@ def try_acquire(conn, resource_key: str, holder: str, reason: str = "") -> bool:
         return False
     if existing:
         return True
-    conn.execute(
-        "INSERT INTO resource_locks(resource_key,holder,reason,created_at) VALUES(?,?,?,?)",
-        (resource_key, holder, reason, time.time()),
-    )
+    try:
+        conn.execute(
+            "INSERT INTO resource_locks(resource_key,holder,reason,created_at) VALUES(?,?,?,?)",
+            (resource_key, holder, reason, time.time()),
+        )
+        # 立即落库，使并发连接在同键上立刻可见占位（UNIQUE 键为最后一道闸）
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        return False
     return True
 
 

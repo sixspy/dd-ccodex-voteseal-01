@@ -18,6 +18,7 @@ from locks import router as locks_router
 from power_svc import router as power_router
 from proposals_svc import router as proposals_router
 from quorum_svc import router as quorum_router
+from readiness_svc import router as readiness_router
 from reports_svc import router as reports_router
 from snapshots_svc import router as snapshots_router
 from stubs_svc import router as stubs_router
@@ -52,6 +53,7 @@ for r in (
     history_router,
     locks_router,
     audit_router,
+    readiness_router,
     stubs_router,
 ):
     app.include_router(r)

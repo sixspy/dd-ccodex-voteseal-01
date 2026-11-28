@@ -1,9 +1,9 @@
-name: voteseal
+name: voteseal-01
 services:
   app:
     build: .
     ports:
-      - "12140:8000"
+      - "12111:8000"
     volumes:
       - ./data:/app/data
     healthcheck:

@@ -64,5 +64,8 @@ window.VSApi = (function () {
     reportWaterline: () => req("/api/reports/timelock-waterline"),
     reportConcentration: () => req("/api/reports/power-concentration"),
     reportLatency: () => req("/api/reports/execution-latency"),
+    // voteseal-01 挂票齐套核验台（独立旁路服务）
+    readinessProposals: () => req("/api/governance-readiness/proposals"),
+    freezePublishTable: () => req("/api/governance-readiness/freeze-publish-table"),
   };
 })();
